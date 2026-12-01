@@ -555,12 +555,14 @@ public final class HalCapabilityProbe {
         }
 
         String label;
-        if (hFov >= 90f) {
+        if (physicalId == null) {
+            label = "1x Auto";
+        } else if (hFov >= 90f) {
             label = "0.6x UW";
         } else if (hFov <= 40f) {
             label = "3.7x Tele";
         } else {
-            label = physicalId == null ? "1x Main" : "1x (" + physicalId + ")";
+            label = "1x Main";
         }
 
         int maxHsFps = 0;

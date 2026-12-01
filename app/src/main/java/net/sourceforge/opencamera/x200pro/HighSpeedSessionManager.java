@@ -77,21 +77,23 @@ public final class HighSpeedSessionManager {
 
     /**
      * Creates a constrained high-speed capture session using SessionConfiguration.SESSION_HIGH_SPEED
-     * on API 28+ (when physical camera or SessionConfiguration is requested) or
-     * CameraDevice.createConstrainedHighSpeedCaptureSession().
+     * on API 28+ with sessionParameters (so android.control.aeTargetFpsRange is passed at session
+     * configuration time as required by MediaTek MT6991 HAL), falling back to legacy
+     * CameraDevice.createConstrainedHighSpeedCaptureSession() on older APIs.
      */
     @SuppressWarnings("deprecation")
     public static void createConstrainedHighSpeedSession(
             @NonNull CameraDevice camera,
             @NonNull List<Surface> surfaces,
             @Nullable List<OutputConfiguration> outputConfigurations,
+            @Nullable CaptureRequest sessionParameters,
             @NonNull CameraCaptureSession.StateCallback stateCallback,
             @NonNull Handler handler,
             @NonNull Executor executor,
             boolean preferSessionConfiguration) throws CameraAccessException {
         if (preferSessionConfiguration && outputConfigurations != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             if (MyDebug.LOG) {
-                Log.d(TAG, "Creating SESSION_HIGH_SPEED via SessionConfiguration");
+                Log.d(TAG, "Creating SESSION_HIGH_SPEED via SessionConfiguration (with sessionParameters=" + (sessionParameters != null) + ")");
             }
             SessionConfiguration config = new SessionConfiguration(
                     SessionConfiguration.SESSION_HIGH_SPEED,
@@ -99,6 +101,9 @@ public final class HighSpeedSessionManager {
                     executor,
                     stateCallback
             );
+            if (sessionParameters != null) {
+                config.setSessionParameters(sessionParameters);
+            }
             camera.createCaptureSession(config);
         } else {
             if (MyDebug.LOG) {

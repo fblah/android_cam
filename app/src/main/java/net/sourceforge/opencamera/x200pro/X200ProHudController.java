@@ -319,13 +319,15 @@ public class X200ProHudController {
         editor.putFloat(PreferenceKeys.getVideoCaptureRatePreferenceKey(cameraId, physicalId), 1.0f);
         editor.putString(PreferenceKeys.getVideoFPSPreferenceKey(cameraId, physicalId), String.valueOf(targetFps));
 
-        // Match matching VideoQuality string in VideoQualityHandler
+        // Match matching VideoQuality string in VideoQualityHandler; fall back to explicit
+        // QUALITY_HIGH resolution override (e.g. "1_r3840x2160") when QUALITY_HIGH_SPEED_2160P is false
         boolean isHighSpeed = targetFps >= 120;
         String matchedQuality = findQualityString(preview, targetWidth, targetHeight);
-        if (matchedQuality != null) {
-            editor.putString(PreferenceKeys.getVideoQualityPreferenceKey(cameraId, physicalId, isHighSpeed), matchedQuality);
-            editor.putString(PreferenceKeys.getVideoQualityPreferenceKey(cameraId, physicalId, !isHighSpeed), matchedQuality);
+        if (matchedQuality == null) {
+            matchedQuality = android.media.CamcorderProfile.QUALITY_HIGH + "_r" + targetWidth + "x" + targetHeight;
         }
+        editor.putString(PreferenceKeys.getVideoQualityPreferenceKey(cameraId, physicalId, isHighSpeed), matchedQuality);
+        editor.putString(PreferenceKeys.getVideoQualityPreferenceKey(cameraId, physicalId, !isHighSpeed), matchedQuality);
         editor.apply();
 
         mainActivity.updateForSettings(true, (targetWidth == 3840 ? "4K" : "1080p") + " @ " + targetFps + " fps (1x)");

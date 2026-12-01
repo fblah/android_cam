@@ -5665,8 +5665,9 @@ public class CameraController2 extends CameraController {
             else if( video_recorder != null && net.sourceforge.opencamera.x200pro.HighSpeedSessionManager.shouldUseConstrainedSession(context, want_video_high_speed) ) {
                 if( MyDebug.LOG )
                     Log.d(TAG, "create constrained high speed capture session via HighSpeedSessionManager");
-                final boolean preferSessionConfig = ( cameraIdSPhysical != null || want_jpeg_r ) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
+                final boolean preferSessionConfig = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
                 final List<OutputConfiguration> hsOutputs = preferSessionConfig ? createOutputConfigurationList(surfaces, preview_surface) : null;
+                final CaptureRequest hsSessionParams = (preferSessionConfig && previewBuilder != null) ? previewBuilder.build() : null;
                 launchCameraSession(wait_until_started, new CreateCaptureSessionFunction() {
                     @Override
                     public void call() throws CameraAccessException {
@@ -5682,7 +5683,7 @@ public class CameraController2 extends CameraController {
                                 return;
                             }
                             net.sourceforge.opencamera.x200pro.HighSpeedSessionManager.createConstrainedHighSpeedSession(
-                                    camera, surfaces, hsOutputs, myStateCallback, handler, executor, preferSessionConfig);
+                                    camera, surfaces, hsOutputs, hsSessionParams, myStateCallback, handler, executor, preferSessionConfig);
                         }
                     }
                 }, on_failed);
