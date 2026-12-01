@@ -1,0 +1,80 @@
+apply plugin: 'com.android.application'
+
+def resolvedVersionName = project.findProperty("versionName") ?: System.getenv("VERSION_NAME") ?: "0.1.0"
+def resolvedVersionCode = (project.findProperty("versionCode") ?: System.getenv("VERSION_CODE") ?: "100").toInteger()
+
+android {
+    compileSdk = 36
+    compileOptions.encoding = 'UTF-8'
+
+    defaultConfig {
+        applicationId "net.sourceforge.opencamera"
+        minSdkVersion 23
+        targetSdkVersion 36
+        versionCode resolvedVersionCode
+        versionName resolvedVersionName
+
+        testApplicationId "net.sourceforge.opencamera.test"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("KEYSTORE_FILE")
+            if (ksPath && file(ksPath).exists()) {
+                storeFile file(ksPath)
+                storePassword System.getenv("KEYSTORE_PASSWORD") ?: ""
+                keyAlias System.getenv("KEY_ALIAS") ?: ""
+                keyPassword System.getenv("KEY_PASSWORD") ?: ""
+            } else {
+                // Consistent dev signing keystore committed in-repo so CI and GitHub Releases
+                // always produce in-place updatable APKs even before custom secrets are set.
+                storeFile file("dev-release.p12")
+                storeType "PKCS12"
+                storePassword "androidcam123"
+                keyAlias "androidcam"
+                keyPassword "androidcam123"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.txt'
+        }
+    }
+
+    useLibrary 'android.test.runner'
+    useLibrary 'android.test.base'
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+    namespace 'net.sourceforge.opencamera'
+    buildFeatures {
+        buildConfig = true
+    }
+}
+
+dependencies {
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.9.0"))
+    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
+    implementation 'androidx.exifinterface:exifinterface:1.4.2'
+
+    testImplementation 'junit:junit:4.13.2'
+
+    androidTestImplementation "androidx.test:runner:1.7.0"
+    androidTestImplementation "androidx.test:rules:1.7.0"
+    androidTestImplementation "androidx.test.espresso:espresso-core:3.7.0"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
